@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+    <title>Рейтинг | Омӯзгор ва Донишҷӯ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        /* Контейнер барои телефон */
+        .mobile-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 16px;
+            text-align: center;
+            color: white;
+        }
+
+        .app-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .app-header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Info Cards */
+        .info-cards {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px;
+            background: white;
+            border-bottom: 1px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .info-item .emoji {
+            font-size: 20px;
+        }
+
+        .info-item .number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 4px;
+        }
+
+        .info-item .label {
+            font-size: 10px;
+            color: #999;
+        }
+
+        /* Role Selector */
+        .role-tabs {
+            display: flex;
+            padding: 12px 16px;
+            gap: 12px;
+            background: white;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .role-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .role-tab.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 16px;
+        }
+
+        /* Login Form */
+        .login-form {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .input-field {
+            margin-bottom: 16px;
+        }
+
+        .input-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 14px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        /* Teacher Panel */
+        .student-list {
+            margin-top: 16px;
+        }
+
+        .student-item {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: white;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .student-header:active {
+            background: #f8f9fa;
+        }
+
+        .student-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .student-score {
+            font-size: 14px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .weeks-container {
+            padding: 16px;
+            background: #f8f9fa;
+            display: none;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .weeks-container.open {
+            display: block;
+        }
+
+        .weeks-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .week-box {
+            text-align: center;
+        }
+
+        .week-title {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .week-input {
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+        }
+
+        /* Student Panel */
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .big-score {
+            font-size: 56px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .rating-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .weeks-history {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 16px;
+        }
+
+        .weeks-history h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .history-card {
+            background: white;
+            padding: 12px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .history-week {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 6px;
+        }
+
+        .history-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* Back button */
+        .back-btn {
+            background: #f8f9fa;
+            color: #495057;
+            margin-bottom: 16px;
+        }
+
+        /* Toast */
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+            backdrop-filter: blur(10px);
+        }
+
+        .toast-message.show {
+            opacity: 1;
+        }
+
+        /* Scroll */
+        .scrollable {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+<div class="mobile-container">
+    <div class="app-header">
+        <h1>📊 Системаи рейтинг</h1>
+        <p>8 ҳафта · 3 кредит · 100 балл</p>
+    </div>
+
+    <div class="info-cards">
+        <div class="info-item"><div class="emoji">📅</div><div class="number">8 ҳафта</div><div class="label">Муддат</div></div>
+        <div class="info-item"><div class="emoji">🎓</div><div class="number">3 кредит</div><div class="label">Кредит</div></div>
+        <div class="info-item"><div class="emoji">⏰</div><div class="number">3 соат</div><div class="label">Ҳар ҳафта</div></div>
+        <div class="info-item"><div class="emoji">⭐</div><div class="number">100 балл</div><div class="label">Ҳамагӣ</div></div>
+    </div>
+
+    <div class="role-tabs">
+        <button class="role-tab" id="teacherTab" onclick="selectRole('teacher')">👨‍🏫 Омӯзгор</button>
+        <button class="role-tab" id="studentTab" onclick="selectRole('student')">👨‍🎓 Донишҷӯ</button>
+    </div>
+
+    <div class="content" id="content">
+        <!-- Login Section -->
+        <div id="loginSection">
+            <div class="login-form">
+                <div class="input-field">
+                    <label>👤 Номи корбар</label>
+                    <input type="text" id="username" placeholder="Номи худро ворид кунед">
+                </div>
+                <div class="input-field" id="passwordField" style="display:none;">
+                    <label>🔐 Рамзи омӯзгор</label>
+                    <input type="password" id="password" placeholder="Рамз: teacher123">
+                </div>
+                <button class="btn btn-primary" onclick="login()">🚪 Даромадан</button>
+            </div>
+        </div>
+
+        <!-- Teacher Panel -->
+        <div id="teacherPanel" style="display:none;">
+            <button class="btn back-btn" onclick="backToLogin()">← Бозгашт</button>
+            <h3 style="margin-bottom: 12px; font-size: 18px;">👨‍🏫 Рӯйхати донишҷӯён</h3>
+            <div class="scrollable" id="teacherStudentList"></div>
+            <button class="btn btn-danger" style="margin-top: 16px;" onclick="logout()">🚪 Баромадан</button>
+        </div>
+
+        <!-- Student Panel -->
+        <div id="studentPanel" style="display:none;">
+            <button class="btn back-btn" onclick="backToLogin()">← Бозгашт</button>
+            <div id="studentContent"></div>
+            <button class="btn btn-danger" style="margin-top: 16px;" onclick="logout()">🚪 Баромадан</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast-message"></div>
+
+<script>
+    // Маълумот
+    let students = [];
+    let currentRole = 'student';
+    let currentUser = null;
+
+    const TEACHER_PASSWORD = 'teacher123';
+
+    // Инициализация
+    function init() {
+        loadData();
+        setupEventListeners();
+    }
+
+    function setupEventListeners() {
+        // Барои тугмаи Enter
+        document.getElementById('username').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') login();
+        });
+    }
+
+    function selectRole(role) {
+        currentRole = role;
+        const teacherTab = document.getElementById('teacherTab');
+        const studentTab = document.getElementById('studentTab');
+        const passwordField = document.getElementById('passwordField');
+        
+        if (role === 'teacher') {
+            teacherTab.classList.add('active');
+            studentTab.classList.remove('active');
+            passwordField.style.display = 'block';
+        } else {
+            studentTab.classList.add('active');
+            teacherTab.classList.remove('active');
+            passwordField.style.display = 'none';
+        }
+        
+        // Тоза кардани форма
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+    }
+
+    function login() {
+        const username = document.getElementById('username').value.trim();
+        
+        if (!username) {
+            showToast('Лутфан номи корбариро ворид кунед!');
+            return;
+        }
+
+        if (currentRole === 'teacher') {
+            const password = document.getElementById('password').value;
+            if (password !== TEACHER_PASSWORD) {
+                showToast('Рамзи омӯзгор нодуруст аст!');
+                return;
+            }
+            currentUser = { name: username, role: 'teacher' };
+            showTeacherPanel();
+        } else {
+            // Мавҷуд будани донишҷӯро санҷед
+            let student = students.find(s => s.name.toLowerCase() === username.toLowerCase());
+            if (!student) {
+                // Донишҷӯи нав эҷод кунед
+                student = {
+                    id: Date.now(),
+                    name: username,
+                    scores: [0, 0, 0, 0, 0, 0, 0, 0],
+                    total: 0,
+                    percent: 0,
+                    rating: 'F (ноқобил)'
+                };
+                students.push(student);
+                saveData();
+                showToast(`Донишҷӯи ${username} илова шуд!`);
+            }
+            currentUser = { name: username, role: 'student', data: student };
+            showStudentPanel();
+        }
+    }
+
+    function showTeacherPanel() {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('teacherPanel').style.display = 'block';
+        document.getElementById('studentPanel').style.display = 'none';
+        renderTeacherList();
+    }
+
+    function showStudentPanel() {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('teacherPanel').style.display = 'none';
+        document.getElementById('studentPanel').style.display = 'block';
+        renderStudentInfo();
+    }
+
+    function backToLogin() {
+        document.getElementById('loginSection').style.display = 'block';
+        document.getElementById('teacherPanel').style.display = 'none';
+        document.getElementById('studentPanel').style.display = 'none';
+        currentUser = null;
+    }
+
+    function logout() {
+        backToLogin();
+        showToast('Шумо баромадед!');
+    }
+
+    // Рендери рӯйхати донишҷӯён барои омӯзгор
+    function renderTeacherList() {
+        const container = document.getElementById('teacherStudentList');
+        
+        if (students.length === 0) {
+            container.innerHTML = '<div class="empty-state">📭 Ҳеҷ донишҷӯе нест</div>';
+            return;
+        }
+
+        container.innerHTML = '';
+        students.forEach(student => {
+            const total = calculateTotal(student.scores);
+            const rating = getRating(total);
+            
+            const div = document.createElement('div');
+            div.className = 'student-item';
+            div.innerHTML = `
+                <div class="student-header" onclick="toggleWeeks(${student.id})">
+                    <div>
+                        <div class="student-name">${escapeHtml(student.name)}</div>
+                        <div style="font-size: 11px; color: #999;">ID: ${student.id}</div>
+                    </div>
+                    <div class="student-score">${total.toFixed(1)} балл</div>
+                </div>
+                <div class="weeks-container" id="weeks-${student.id}">
+                    <div class="weeks-grid" id="grid-${student.id}"></div>
+                    <button class="btn btn-primary" style="margin-top: 8px;" onclick="saveScores(${student.id})">💾 Сабт кардан</button>
+                </div>
+            `;
+            container.appendChild(div);
+            
+            // Эҷоди grid барои 8 ҳафта
+            const grid = document.getElementById(`grid-${student.id}`);
+            for (let i = 1; i <= 8; i++) {
+                const score = student.scores[i-1] || 0;
+                const weekDiv = document.createElement('div');
+                weekDiv.className = 'week-box';
+                weekDiv.innerHTML = `
+                    <div class="week-title">Ҳафта ${i}</div>
+                    <input type="number" class="week-input" id="score-${student.id}-${i-1}" value="${score}" min="0" max="12.5" step="0.5">
+                `;
+                grid.appendChild(weekDiv);
+            }
+        });
+    }
+
+    function toggleWeeks(studentId) {
+        const el = document.getElementById(`weeks-${studentId}`);
+        el.classList.toggle('open');
+    }
+
+    function saveScores(studentId) {
+        const student = students.find(s => s.id === studentId);
+        if (!student) return;
+        
+        const newScores = [];
+        for (let i = 0; i < 8; i++) {
+            let val = parseFloat(document.getElementById(`score-${studentId}-${i}`).value);
+            if (isNaN(val)) val = 0;
+            val = Math.min(12.5, Math.max(0, val));
+            newScores.push(val);
+        }
+        
+        student.scores = newScores;
+        student.total = calculateTotal(newScores);
+        student.percent = (student.total / 100) * 100;
+        student.rating = getRating(student.total);
+        
+        saveData();
+        renderTeacherList();
+        showToast(`Баллҳои ${student.name} сабт шуданд!`);
+    }
+
+    // Рендери маълумоти донишҷӯ
+    function renderStudentInfo() {
+        if (!currentUser || !currentUser.data) return;
+        
+        // Навсозии маълумот
+        const student = students.find(s => s.id === currentUser.data.id);
+        if (student) {
+            currentUser.data = student;
+        }
+        
+        const data = currentUser.data;
+        const container = document.getElementById('studentContent');
+        
+        container.innerHTML = `
+            <div class="result-card">
+                <div class="greeting">👋 Салом, ${escapeHtml(data.name)}!</div>
+                <div class="big-score">${data.total.toFixed(1)} / 100</div>
+                <div style="font-size: 14px; opacity: 0.9;">Фоиз: ${data.percent.toFixed(1)}%</div>
+                <div class="rating-badge">${data.rating}</div>
+            </div>
+            <div class="weeks-history">
+                <h3>📊 Баллҳои ҳафтаина</h3>
+                <div class="history-grid">
+                    ${data.scores.map((score, idx) => `
+                        <div class="history-card">
+                            <div class="history-week">Ҳафта ${idx+1}</div>
+                            <div class="history-value">${score.toFixed(1)}</div>
+                            <div style="font-size: 9px; color: #ccc;">аз 12.5</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            <div style="background: #f0fdf4; border-radius: 16px; padding: 12px; margin-top: 16px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <div>📚 Кредит: <strong>3</strong></div>
+                    <div>⏰ Соат: <strong>3/ҳафта</strong></div>
+                    <div>📅 Ҷамъ: <strong>24 соат</strong></div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Функсияҳои ёвари
+    function calculateTotal(scores) {
+        let total = scores.reduce((sum, s) => sum + s, 0);
+        return Math.min(total, 100);
+    }
+
+    function getRating(total) {
+        const percent = (total / 100) * 100;
+        if (percent >= 90) return 'A (ъоло)';
+        if (percent >= 80) return 'B (хуб)';
+        if (percent >= 70) return 'C (миёна)';
+        if (percent >= 60) return 'D (қаноатбахш)';
+        return 'F (ноқобил)';
+    }
+
+    // Захира кардан дар LocalStorage
+    function loadData() {
+        const stored = localStorage.getItem('mobileRatingSystem');
+        if (stored) {
+            students = JSON.parse(stored);
+        } else {
+            students = [
+                {
+                    id: 1,
+                    name: 'Раҳимов Алӣ',
+                    scores: [10, 11, 9.5, 12, 10.5, 11, 8.5, 10],
+                    total: 82.5,
+                    percent: 82.5,
+                    rating: 'B (хуб)'
+                },
+                {
+                    id: 2,
+                    name: 'Каримова Нигора',
+                    scores: [12, 12, 11.5, 12, 11, 12, 12, 11],
+                    total: 93.5,
+                    percent: 93.5,
+                    rating: 'A (ъоло)'
+                }
+            ];
+            saveData();
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('mobileRatingSystem', JSON.stringify(students));
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2000);
+    }
+
+    // Функсияҳои глобалӣ
+    window.selectRole = selectRole;
+    window.login = login;
+    window.backToLogin = backToLogin;
+    window.logout = logout;
+    window.toggleWeeks = toggleWeeks;
+    window.saveScores = saveScores;
+
+    // Оғоз
+    init();
+</script>
+</body>
+</html>
